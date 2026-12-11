@@ -1,133 +1,145 @@
-# Stock Price Growth Analyzer – Longest Increasing Subsequence (LIS)
+# Stock Price Growth Analyzer
 
-A small C++ program for Case Study 126. It reads stock prices and finds the longest sequence that keeps increasing.
+**A C++ implementation of the Longest Increasing Subsequence (LIS) algorithm**
 
-## Project introduction
+Stock Price Growth Analyzer reads daily stock prices and finds the longest sequence of strictly increasing prices. The selected prices keep their original order, but they do not have to be consecutive.
 
-An analyst looks at prices from day 1 to the last day. The goal is to pick the longest list of prices that goes up. The chosen days do not have to be next to each other. A price can be used only if it appears after the previous chosen price in the original list.
-
-The program uses the method given in the case study: a list called `tails`, searched with binary search.
-
-## Problem statement
-
-Given `n` stock prices in the order of the days, find the Longest Increasing Subsequence (LIS).
-
-- The subsequence must be strictly increasing. Each price must be greater than the previous chosen price.
-- The original order of days must be kept.
-- The chosen days do not need to be consecutive.
-- Duplicate prices do not extend the sequence.
-- Negative prices are valid.
-
-Example from the case study:
+## Example
 
 ```text
-Input:
-8
-10 9 2 5 3 7 101 18
-
-Output:
-Longest Increasing Subsequence Length: 4
-One Longest Increasing Subsequence: 2 3 7 18
+Input:  10 9 2 5 3 7 101 18
+Output: 2 3 7 18
+Length: 4
 ```
 
-## Objective
+The result `2 3 7 18` is strictly increasing and is a longest subsequence for the given prices.
 
-Find the length of the LIS, and also show one such subsequence, using the four steps from the case study:
+## Problem
 
-1. Start with an empty `tails` list.
-2. For each price, use binary search to find the first tail that is greater than or equal to the price.
-3. If none is found, add the price at the end. Otherwise, replace that tail with the price.
-4. The length of `tails` is the LIS length.
+Given `n` stock prices:
+
+- A subsequence may skip any number of prices.
+- The remaining prices must stay in their original order.
+- Each selected price must be greater than the one before it.
+- Duplicate prices do not extend the subsequence.
+- The program returns both the LIS length and one valid LIS.
+
+## How It Works
+
+The program uses the `tails` and binary-search approach:
+
+1. Maintain a sorted `tails` array.
+2. `tails[i]` stores the smallest ending price for an increasing subsequence of length `i + 1`.
+3. For each price, use `std::lower_bound` to find the first tail greater than or equal to it.
+4. Replace that tail if it exists; otherwise, append the price to `tails`.
+5. The final size of `tails` is the LIS length.
+
+### Example Walkthrough
+
+For `10 9 2 5 3 7 101 18`:
+
+```text
+10  -> [10]
+9   -> [9]
+2   -> [2]
+5   -> [2, 5]
+3   -> [2, 3]
+7   -> [2, 3, 7]
+101 -> [2, 3, 7, 101]
+18  -> [2, 3, 7, 18]
+```
+
+At the end, `tails` contains four values, so the LIS length is 4.
+
+The program also stores:
+
+- `tailIndex`: the original position of each tail value
+- `previousIndex`: the position of the previous price in the subsequence
+
+These arrays allow the program to rebuild the actual subsequence as well as report its length.
 
 ## Features
 
-- Follows the case study steps directly.
-- Checks the number of days and each price before running the algorithm.
-- Works for negative prices, duplicate prices, and an empty list.
-- Prints the LIS length and one increasing subsequence.
+- Strictly increasing subsequence calculation
+- Binary-search-based LIS implementation
+- Reconstruction of one longest subsequence
+- Support for negative prices
+- Support for duplicate prices
+- Empty-list handling
+- Input validation
 
-## Explanation of LIS
+## Complexity
 
-A subsequence is formed by deleting some prices and keeping the rest in the same order.
+Let `n` be the number of stock prices.
 
-For the prices:
+| Operation | Complexity |
+|---|---:|
+| Time | **O(n log n)** |
+| Space | **O(n)** |
 
-```text
-10, 9, 2, 5, 3, 7, 101, 18
-```
+Each price requires one binary search. The reconstruction arrays use linear additional space.
 
-one increasing subsequence is:
-
-```text
-2, 3, 7, 18
-```
-
-- `2` comes before `3`, `3` comes before `7`, and `7` comes before `18`.
-- The prices increase: 2 < 3 < 7 < 18.
-- Some days are skipped. Skipping is allowed.
-- No longer increasing subsequence exists, so the LIS length is 4.
-
-The sequence must be strictly increasing. In `2 2 2 2 2`, no later `2` is greater than an earlier `2`, so the length is 1.
-
-## Explanation of tails and lower_bound()
-
-`tails[k]` is the smallest ending price of any increasing subsequence of length `k + 1` seen so far. A small ending value leaves more room for a later price to continue the streak.
-
-For the example, `tails` changes like this:
+## Project Structure
 
 ```text
-10        ->  [10]
-9         ->  [9]            9 replaces 10
-2         ->  [2]            2 replaces 9
-5         ->  [2, 5]         5 is added at the end
-3         ->  [2, 3]         3 replaces 5
-7         ->  [2, 3, 7]
-101       ->  [2, 3, 7, 101]
-18        ->  [2, 3, 7, 18]  18 replaces 101
+StockPriceLIS/
+├── src/
+│   ├── lis.cpp      LIS algorithm implementation
+│   ├── lis.h        LISResult type and function declaration
+│   └── main.cpp     User input and output
+├── test_cases/
+│   └── test_cases.txt
+├── .gitignore
+└── README.md
 ```
 
-The size of `tails` at the end is the LIS length: 4.
+## Requirements
 
-`tails` stays sorted, so the program searches it with `lower_bound()` from the C++ STL.
+- A C++ compiler with C++17 support
+- A terminal or VS Code terminal
 
-`lower_bound(tails.begin(), tails.end(), price)` returns the first position whose value is greater than or equal to `price`.
+Recommended compilers:
 
-- If that position exists, the current price replaces that tail.
-- If it does not exist, the current price is larger than every tail, so it is added at the end.
+- macOS: Clang or GCC
+- Linux: GCC or Clang
+- Windows: MinGW or MSYS2
 
-Replacing `5` with `3` leaves a smaller ending price, which makes it possible to place `7` after `3`.
+## Compile and Run
 
-`lower_bound` is used because an equal price must not make the sequence longer. An equal price lands on the existing equal tail and replaces it.
+### macOS or Linux
 
-`tails` by itself can lose older values when they are replaced. The program also stores:
+```bash
+g++ -std=c++17 -Wall -Wextra -o stock_lis src/main.cpp src/lis.cpp
+./stock_lis
+```
 
-- `tailIndex`: the day index of each value currently in `tails`
-- `previousIndex`: the day that comes just before each price in its sequence
+### Windows
 
-Starting from the last tail and following `previousIndex` rebuilds `2 3 7 18`.
+```bash
+g++ -std=c++17 -Wall -Wextra -o stock_lis.exe src/main.cpp src/lis.cpp
+./stock_lis.exe
+```
 
-## Why this method, and what simple DP means
+## Program Input
 
-The case study asks for this binary-search method. It mentions simple dynamic programming only as a comparison.
+Run the program, enter the number of days, and then enter the stock prices:
 
-A simple DP solution checks every earlier day for every price, using two nested loops. That takes O(n²) time. This program does not use that method.
+```text
+Enter the number of days (0 if the list is empty): 8
+Enter 8 stock prices (spaces or new lines are both fine):
+10 9 2 5 3 7 101 18
+```
 
-For one million prices, O(n²) is about one trillion steps. The `tails` method does one binary search per price, so it is O(n log n): about 20 million steps for one million prices. That is the outcome line of the case study.
-
-## Time and space complexity
-
-`n` is the number of days.
-
-- Time: O(n log n). Each of the `n` prices does one `lower_bound`, and each search costs O(log n).
-- Space: O(n), for `tails`, `tailIndex`, and `previousIndex`.
-
-## Example input and output
+### Complete Example
 
 ```text
 ============================================
    Stock Price Growth Analyzer
    Longest Increasing Subsequence (LIS)
 ============================================
+
+Find the longest sequence of prices that keeps rising.
+The days do not have to be consecutive, but their order stays the same.
 
 Enter the number of days (0 if the list is empty): 8
 Enter 8 stock prices (spaces or new lines are both fine):
@@ -138,63 +150,22 @@ Longest Increasing Subsequence Length: 4
 One Longest Increasing Subsequence: 2 3 7 18
 ```
 
-## Project structure
+## Input Rules
 
-```text
-StockPriceLIS/
-├── src/
-│   ├── main.cpp      reads input and prints the result
-│   ├── lis.h         LISResult and the function declaration
-│   └── lis.cpp       tails method using binary search
-├── test_cases/
-│   └── test_cases.txt
-├── README.md
-└── .gitignore
-```
+- Number of days: a whole number from `0` to `10000`
+- Prices: whole numbers
+- Negative prices are accepted
+- Enter `0` for an empty price list
+- Duplicate prices are allowed but do not count as growth
 
-## How to compile and run in VS Code
+More examples are available in [test_cases/test_cases.txt](test_cases/test_cases.txt).
 
-1. Install a C++ compiler if it is not already installed.
-   - macOS: run `xcode-select --install`
-   - Windows: install MinGW or MSYS2 and add `g++` to PATH
-2. Open VS Code.
-3. Choose **File → Open Folder** and select the `StockPriceLIS` folder.
-4. Open the terminal with **Terminal → New Terminal**.
-5. Compile with C++17:
+## Why Not Simple Dynamic Programming?
 
-```bash
-g++ -std=c++17 -Wall -Wextra -o stock_lis src/main.cpp src/lis.cpp
-```
+A basic dynamic-programming LIS solution compares every price with every earlier price and takes `O(n²)` time.
 
-6. Run the program:
+This implementation uses the sorted `tails` technique and binary search instead, reducing the time complexity to `O(n log n)`.
 
-```bash
-./stock_lis
-```
+## Conclusion
 
-On Windows, compile to `stock_lis.exe` and run `stock_lis.exe`.
-
-7. Try the lists in `test_cases/test_cases.txt`.
-
-The program checks the input before it runs:
-
-- The number of days must be a whole number from 0 to 10000.
-- Every price must be an integer. Negative prices are accepted.
-
-## Short answers for the viva
-
-**Which algorithm did you implement?**  
-The `tails` method with binary search, which is the step-by-step method in Case Study 126.
-
-**Why is the sample answer 4?**  
-`2, 3, 7, 18` has four rising prices, and no increasing subsequence has five.
-
-**Why is `2 2 2` not length 3?**  
-The sequence must be strictly increasing. Equal values are not greater.
-
-**What does `tails` store?**  
-The smallest possible ending price for each subsequence length found so far.
-
-**Where does simple DP come in?**  
-Only in the outcome of the case study. Simple DP is O(n²). This method is O(n log n), so one million prices take about 20 million steps.
-# StockPriceLIS
+This project demonstrates how an LIS problem can be solved without nested loops. By maintaining sorted tails and using binary search, it finds the LIS length efficiently and reconstructs one valid increasing subsequence from the original prices.

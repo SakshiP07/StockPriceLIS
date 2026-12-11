@@ -1,0 +1,52 @@
+Stock Price Growth Analyzer - Test Cases
+=========================================
+
+The program uses the tails method with binary search.
+The printed prices are the subsequence that method builds.
+
+Test 1
+Prices: 10 9 2 5 3 7 101 18
+Number of days: 8
+Expected length: 4
+Expected subsequence: 2 3 7 18
+
+Test 2
+Prices: 1 2 3 4 5
+Number of days: 5
+Expected length: 5
+Expected subsequence: 1 2 3 4 5
+
+Test 3
+Prices: 5 4 3 2 1
+Number of days: 5
+Expected length: 1
+Expected subsequence: 1
+The prices fall every day, so the longest rising streak has one price.
+The method keeps the smallest tail, which is the last price.
+
+Test 4
+Prices: 2 2 2 2 2
+Number of days: 5
+Expected length: 1
+Expected subsequence: 2
+Equal prices are not strictly increasing, so the length stays 1.
+
+Test 5
+Prices: 3 10 2 1 20 4 6
+Number of days: 7
+Expected length: 3
+Expected subsequence: 1 4 6
+
+Test 6
+Prices: -5 -2 -3 0 4
+Number of days: 5
+Expected length: 4
+Expected subsequence: -5 -3 0 4
+Negative prices are handled like any other integers.
+
+Test 7
+Prices: empty input
+Number of days: 0
+Expected length: 0
+Expected subsequence: (none)
+Do not type any prices. Enter 0 when the program asks for the number of days.

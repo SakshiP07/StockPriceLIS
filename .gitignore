@@ -1,0 +1,18 @@
+# Compiled program and object files
+stock_lis
+stock_lis.exe
+a.out
+*.o
+*.obj
+*.out
+*.exe
+
+# Debug symbols (macOS)
+*.dSYM/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
